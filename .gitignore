@@ -1,0 +1,14 @@
+.local/
+build/
+**/build/
+.gradle/
+local.properties
+*.keystore
+*.jks
+*.p12
+*.apk
+*.idsig
+*.log
+settings-backup.json
+.DS_Store
+

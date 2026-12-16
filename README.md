@@ -27,6 +27,8 @@ Press the usual volume buttons. The overlay shows a large number and progress ba
 | The TV sends a mute toggle and the resulting state is uncertain | Shows **Mute toggled · Unconfirmed**. |
 | The receiver sends a supported CEC name report | Updates the displayed name. A manually configured label is available on firmware that does not expose the report. |
 
+On the TCL BeyondTV2 with a Stage 360 soundbar, the TV reported ARC unavailable while the soundbar was still sending valid CEC volume reports. The helper now displays those readings as **HDMI-CEC volume**. The separate ARC status check still shows the TV's reported audio route. The helper settings screen also lets button labels wrap and scrolls when the controls need more space.
+
 The CEC path depends on how your TV firmware logs HDMI events. During development I verified Yamaha standby recovery and DHCP rediscovery, and confirmed Denon CEC name detection. A full TV off/on cycle with the final Yamaha helper remained unverified.
 
 ## Build, install, or adapt it

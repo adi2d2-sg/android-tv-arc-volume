@@ -8,8 +8,10 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
@@ -77,7 +79,7 @@ public class MainActivity extends Activity {
         }
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(64, 30, 64, 24);
+        layout.setPadding(dp(32), dp(15), dp(32), dp(12));
         layout.setGravity(Gravity.CENTER_HORIZONTAL);
         layout.setBackgroundColor(Color.rgb(18, 25, 36));
         TextView title = new TextView(this);
@@ -134,7 +136,11 @@ public class MainActivity extends Activity {
         });
         }
         button(layout, "Return to TV", this::finish);
-        setContentView(layout);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.addView(layout, new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        setContentView(scroll);
         if (prefs.getBoolean("enabled", true)) startOverlay(false);
         refresh();
     }
@@ -142,12 +148,19 @@ public class MainActivity extends Activity {
     private void button(LinearLayout layout, String label, Runnable action) {
         Button button = new Button(this);
         button.setText(label);
+        button.setAllCaps(false);
         button.setTextSize(16);
-        button.setSingleLine(true);
-        button.setPadding(16, 0, 16, 0);
-        button.setIncludeFontPadding(false);
+        button.setGravity(Gravity.CENTER);
+        button.setMinHeight(dp(48));
+        button.setPadding(dp(16), dp(8), dp(16), dp(8));
         button.setOnClickListener(view -> action.run());
-        layout.addView(button, new LinearLayout.LayoutParams(620, 72));
+        int availableWidth = getResources().getDisplayMetrics().widthPixels - dp(64);
+        int width = Math.max(1, Math.min(dp(360), availableWidth));
+        layout.addView(button, new LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void startOverlay(boolean demo) {

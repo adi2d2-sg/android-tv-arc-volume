@@ -232,7 +232,10 @@ public class VolumeService extends Service {
             Log.i(TAG, "Learned display maximum=" + volumeScale.maximum());
         }
         Log.i(TAG, "CEC confirmed volume=" + level + " mute=" + muted);
-        if (arcConnected() && power.isInteractive() && SystemClock.uptimeMillis() >= muteNoticeUntil) show(level, muted, false);
+        // CEC can report soundbar volume even when Android does not expose an ARC output.
+        if (power.isInteractive() && SystemClock.uptimeMillis() >= muteNoticeUntil) {
+            render(level, muted, false, null, true);
+        }
     }
 
     private void muteCommand() {
@@ -302,14 +305,14 @@ public class VolumeService extends Service {
     }
 
     private void show(int level, boolean muted, boolean demo) {
-        render(level, muted, demo, null);
+        render(level, muted, demo, null, false);
     }
 
     private void showStatus(String message) {
-        render(confirmedVolume >= 0 ? confirmedVolume : volume(), confirmedMute, false, message);
+        render(confirmedVolume >= 0 ? confirmedVolume : volume(), confirmedMute, false, message, false);
     }
 
-    private void render(int level, boolean muted, boolean demo, String statusMessage) {
+    private void render(int level, boolean muted, boolean demo, String statusMessage, boolean cecVolume) {
         if (!Settings.canDrawOverlays(this)) {
             Log.w(TAG, "Overlay permission is missing");
             return;
@@ -384,8 +387,9 @@ public class VolumeService extends Service {
         boolean connected = arcConnected();
         state.setText(muteNotice
                 ? "Unconfirmed"
-                : connected ? (cecPercent && statusMessage == null ? "CEC volume" : "HDMI ARC") : "HDMI ARC not connected");
-        state.setTextColor(connected ? Color.rgb(148, 222, 187) : Color.rgb(230, 190, 130));
+                : cecVolume ? "HDMI-CEC volume"
+                : connected ? "HDMI ARC" : "HDMI ARC not connected");
+        state.setTextColor(connected || cecVolume ? Color.rgb(148, 222, 187) : Color.rgb(230, 190, 130));
         state.setTextSize(14);
         state.setGravity(Gravity.CENTER);
         state.setPadding(0, dp(10), 0, 0);
